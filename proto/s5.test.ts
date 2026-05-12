@@ -45,11 +45,15 @@ const REP_A = 'did:key:z6MkReporterA';
 const REP_B = 'did:key:z6MkReporterB';
 const REP_C = 'did:key:z6MkReporterC';
 
-// Pre-seed keys so signatures verify deterministically
-ensureKey(ACTOR);
-ensureKey(REP_A);
-ensureKey(REP_B);
-ensureKey(REP_C);
+// Pre-seed keys so signatures verify deterministically.
+// `ensureKey` now lives behind the SecretStore (tests use MemorySecretStore via
+// NODE_ENV=test) so the pre-seed must be awaited.
+await Promise.all([
+  ensureKey(ACTOR),
+  ensureKey(REP_A),
+  ensureKey(REP_B),
+  ensureKey(REP_C),
+]);
 
 console.log('═══════════════════════════════════════════════════════════════════');
 console.log('  AIAP S5 layer — 15-test rigor suite');
@@ -135,7 +139,7 @@ async function runTests(): Promise<void> {
   // Re-sign the tampered entry with the same key so the signature itself is valid
   const { ensureKey: _ek } = await import('./s5.js');
   const { sign } = await import('node:crypto');
-  const kp = _ek(REP_A);
+  const kp = await _ek(REP_A);
   const canonical = __test.canonicalizeEntry({ ...tampered.entries[0] } as Omit<S5LogEntry, 'signature'>);
   tampered.entries[0] = {
     ...tampered.entries[0],
@@ -231,7 +235,7 @@ async function runTests(): Promise<void> {
   const baseTs = Date.parse('2026-05-11T18:00:00Z');
   for (let i = 0; i < 50; i++) {
     const did = `did:key:z6MkFake${String(i).padStart(3, '0')}`;
-    ensureKey(did);
+    await ensureKey(did);
     log = await appendEntry(log, {
       ts: new Date(baseTs + i * 5000).toISOString(), // 5 seconds apart
       actor: ACTOR,
@@ -309,7 +313,7 @@ async function runTests(): Promise<void> {
   const baseTs2 = Date.parse('2026-05-11T20:00:00Z');
   for (let i = 0; i < 50; i++) {
     const did = `did:key:z6MkDiverse${String(i).padStart(3, '0')}`;
-    ensureKey(did);
+    await ensureKey(did);
     log = await appendEntry(log, {
       ts: new Date(baseTs2 + i * 5000).toISOString(),
       actor: ACTOR,

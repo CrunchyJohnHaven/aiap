@@ -69,13 +69,14 @@ Found in `reference/`. Each one was a same-day hostile pass on the v0.1 implemen
 ## Tests
 
 ```bash
-npx tsx proto/pet.test.ts        # 7 passing — DH-PET core
-npx tsx proto/s5.test.ts         # 15 passing — Merkle log
-npx tsx proto/pet.rigor.ts       # 20 passing — extended rigor + canonicalization
-npx tsx proto/attack-tests.ts    # Adversarial demonstration (3 broken by §10 design + 11 surviving)
+npx tsx proto/pet.test.ts            # 7 passing — DH-PET core
+npx tsx proto/s5.test.ts             # 15 passing — Merkle log
+npx tsx proto/pet.rigor.ts           # 20 passing — extended rigor + canonicalization
+npx tsx proto/secret-store.test.ts   # 14 passing — OS-keychain key storage + leak guards
+npx tsx proto/attack-tests.ts        # Adversarial demonstration (3 broken by §10 design + 11 surviving)
 ```
 
-**38 protocol tests passing across three functional suites** (33 functional + 5 cryptographic-primitive). The fourth suite (`attack-tests.ts`) intentionally demonstrates the documented §10 limitations of v0.2 and forward — those are *expected boundaries*, not regressions.
+**38 protocol tests passing across three functional suites** (33 functional + 5 cryptographic-primitive). The fourth suite (`attack-tests.ts`) intentionally demonstrates the documented §10 limitations of v0.2 and forward — those are *expected boundaries*, not regressions. A fifth suite (`secret-store.test.ts`, 14 tests) guards the OS-keychain key-storage layer (see [`docs/SECURITY.md`](docs/SECURITY.md)).
 
 ---
 

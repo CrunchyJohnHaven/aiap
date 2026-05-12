@@ -1,0 +1,29 @@
+{
+  "name": "aiap",
+  "version": "0.3.1",
+  "description": "AIAP — Aligned Inter-Agent Protocol. Cryptographic governance stack for autonomous AI organizations.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "npm run test:pet && npm run test:s5 && npm run test:rigor && npm run test:secret-store",
+    "test:pet": "tsx proto/pet.test.ts",
+    "test:s5": "tsx proto/s5.test.ts",
+    "test:rigor": "tsx proto/pet.rigor.ts",
+    "test:secret-store": "tsx proto/secret-store.test.ts",
+    "demo": "tsx proto/integrated.demo.ts",
+    "migrate-keys": "tsx bin/migrate-keys.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "optionalDependencies": {
+    "keytar": "^7.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

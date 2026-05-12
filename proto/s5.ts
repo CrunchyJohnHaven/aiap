@@ -28,6 +28,13 @@
  */
 
 import { createHash, generateKeyPairSync, sign, verify, type KeyObject } from 'node:crypto';
+import {
+  SERVICE_DID_KEYS,
+  getSecretStore,
+  loadEd25519Pair,
+  storeEd25519Private,
+  wrapSafe,
+} from './secret-store.js';
 
 // ───────────────────────────────────────────────────────────────────────────
 // PUBLIC TYPES
@@ -95,47 +102,87 @@ function hashEntry(e: S5LogEntry): string {
 // ───────────────────────────────────────────────────────────────────────────
 
 /**
- * In production the signing key would be held by the reporter's wallet/HSM
- * and the verifying key would be published in the reporter's DID document.
+ * Long-term Ed25519 signing keys are persisted via `SecretStore` (see
+ * `proto/secret-store.ts`). In production this is the OS keychain (macOS
+ * Keychain / Linux libsecret / Windows Credential Manager). In tests it is
+ * a `MemorySecretStore`. The previous revision kept private keys in a
+ * module-local `Map`, which made it impossible to survive a process restart
+ * and was one nudge away from the env-var-leak failure mode (P=75%).
  *
- * For the reference implementation we maintain an in-memory registry: each
- * DID gets one Ed25519 keypair the first time it signs. Tests can pre-seed
- * a DID's keypair via `setKey` to simulate signing-key registration in a
- * real DID resolver.
+ * The in-memory `keyCache` below is ONLY a read-through performance cache;
+ * it is repopulated from the SecretStore on every fresh process start.
+ * `verifyEntry` reads public keys from this cache, which is safe because
+ * public keys are not sensitive.
  */
-const keyRegistry: Map<string, { pub: KeyObject; priv: KeyObject }> = new Map();
+const keyCache: Map<string, { pub: KeyObject; priv: KeyObject }> = new Map();
 
-export function ensureKey(did: string): { pub: KeyObject; priv: KeyObject } {
-  let kp = keyRegistry.get(did);
-  if (!kp) {
-    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
-    kp = { pub: publicKey, priv: privateKey };
-    keyRegistry.set(did, kp);
+/**
+ * Resolve (or generate, persist, and cache) the signing keypair for `did`.
+ *
+ * Lookup order:
+ *   1. in-memory `keyCache` (hot path, no I/O)
+ *   2. `SecretStore.get(SERVICE_DID_KEYS, did)` — durable storage
+ *   3. fresh `generateKeyPairSync('ed25519')`, persisted to the SecretStore
+ *
+ * The returned `priv` is the redact-on-serialize wrapper from
+ * `wrapSafe()`; legitimate signing through `node:crypto` works unchanged.
+ */
+export async function ensureKey(did: string): Promise<{ pub: KeyObject; priv: KeyObject }> {
+  const hit = keyCache.get(did);
+  if (hit && hit.priv) return hit;
+
+  const store = await getSecretStore();
+  const fromStore = await loadEd25519Pair(store, SERVICE_DID_KEYS, did);
+  if (fromStore) {
+    keyCache.set(did, fromStore);
+    return fromStore;
   }
-  return kp;
+
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  await storeEd25519Private(store, SERVICE_DID_KEYS, did, privateKey);
+  const safe = wrapSafe({ pub: publicKey, priv: privateKey });
+  keyCache.set(did, safe);
+  return safe;
 }
 
-/** Test/integration hook: explicitly bind a public key to a DID (e.g. resolved from DID-doc). */
-export function setKey(did: string, pub: KeyObject, priv?: KeyObject): void {
-  const existing = keyRegistry.get(did);
+/**
+ * Test / DID-resolver integration hook. Bind a public key to a DID (e.g.
+ * resolved from the DID-doc). If `priv` is supplied it is persisted via the
+ * SecretStore so subsequent signs work; otherwise we only update the cache
+ * for verification purposes.
+ */
+export async function setKey(did: string, pub: KeyObject, priv?: KeyObject): Promise<void> {
   if (priv) {
-    keyRegistry.set(did, { pub, priv });
-  } else if (existing) {
-    keyRegistry.set(did, { pub, priv: existing.priv });
+    const store = await getSecretStore();
+    await storeEd25519Private(store, SERVICE_DID_KEYS, did, priv);
+    keyCache.set(did, wrapSafe({ pub, priv }));
+    return;
+  }
+  const existing = keyCache.get(did);
+  if (existing && existing.priv) {
+    keyCache.set(did, { pub, priv: existing.priv });
   } else {
     // public-key-only registration — verification works, signing does not
-    keyRegistry.set(did, { pub, priv: undefined as unknown as KeyObject });
+    keyCache.set(did, { pub, priv: undefined as unknown as KeyObject });
   }
 }
 
-function signEntry(did: string, canonicalBytes: string): string {
-  const kp = ensureKey(did);
+/**
+ * Forget the in-memory cache. Used by the test suite when swapping out the
+ * active SecretStore mid-run. Does NOT delete any persisted secrets.
+ */
+export function __resetKeyCache(): void {
+  keyCache.clear();
+}
+
+async function signEntry(did: string, canonicalBytes: string): Promise<string> {
+  const kp = await ensureKey(did);
   if (!kp.priv) throw new Error(`s5: no private key registered for ${did}`);
   return sign(null, Buffer.from(canonicalBytes, 'utf8'), kp.priv).toString('hex');
 }
 
 function verifyEntry(e: S5LogEntry): boolean {
-  const kp = keyRegistry.get(e.reporter);
+  const kp = keyCache.get(e.reporter);
   if (!kp) return false;
   const canonical = canonicalizeEntry(e);
   try {
@@ -191,7 +238,10 @@ export async function appendEntry(
     evidence: entry.evidence,
     prev_hash,
   };
-  const signature = signEntry(entry.reporter, canonicalizeEntry(unsigned));
+  // Ensure the actor's verifying key is in the cache so `verifyEntry` can
+  // confirm signatures appended in this same process run.
+  await ensureKey(entry.actor);
+  const signature = await signEntry(entry.reporter, canonicalizeEntry(unsigned));
   const full: S5LogEntry = { ...unsigned, signature };
   const newRoot = hashEntry(full);
   return {
