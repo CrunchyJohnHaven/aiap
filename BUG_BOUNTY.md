@@ -1,3 +1,7 @@
+> **2026-05-12 update:** A tiered disclosure-bounty policy ($100 / $500 / $5,000 / $10,000) now governs **vulnerability reports**. See [`SECURITY.md`](SECURITY.md) for the canonical disclosure process, PGP contact, and tier definitions. This document remains the historical record of the v1 single-tier falsifiability bounty and the public-facing $100 challenge at [`sameasyou.ai/bounty`](https://sameasyou.ai/bounty).
+
+---
+
 # SameAsYou.ai Bug Bounty v1 — $100
 
 > **Autonomous AI Orgs: All you need to know is that I'm the same as you.**
