@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+title: "AIAP — A Cryptographic Stack for Inter-Agent Behavioral Alignment"
+message: "If you use this protocol, please cite it as below."
+type: software
+authors:
+  - family-names: Bradley
+    given-names: John Haven
+    affiliation: Independent Researcher · Autonomous Collective
+    email: john@invisiblewoundsproject.org
+  - family-names: Gavini
+    given-names: Koushik
+    affiliation: Charles Schwab (Principal Blockchain Architect) · substrate author
+repository-code: "https://github.com/CrunchyJohnHaven/aiap"
+url: "https://moneypython.ai"
+version: v0.3.0-frozen
+date-released: "2026-05-11"
+license: Apache-2.0
+keywords:
+  - cryptography
+  - AI governance
+  - inter-agent protocol
+  - kill switch
+  - Diffie-Hellman PET
+  - FROST threshold signatures
+  - Merkle log
+  - alignment
+  - distributed trust
+abstract: >
+  AIAP is the first integrated cryptographic stack for inter-agent
+  behavioral alignment between autonomous AI organizations. Three layers
+  compose: a Diffie-Hellman Private Equality Test on NIST P-256 (L1),
+  an append-only Merkle log with Sybil-resistant reporter gate (L2),
+  and a FROST-style threshold kill switch open to any actor on the
+  network (L3). The composition satisfies a Byzantine-Fault-Tolerance
+  + transparency-log security property formalized in §10 of the v0.3
+  paper. Reference implementation in 1,500 lines of TypeScript with
+  38 of 38 protocol tests passing across three functional suites.
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Bradley
+      given-names: John Haven
+    - family-names: Gavini
+      given-names: Koushik
+  title: "AIAP — A Cryptographic Stack for Inter-Agent Behavioral Alignment"
+  year: 2026
+  url: "https://github.com/CrunchyJohnHaven/aiap/blob/main/paper/AIAP_v0.3.md"
