@@ -7,6 +7,19 @@ and this project adheres to a date-versioned scheme aligned with the same-day ri
 
 ---
 
+## [security-infra-2026-05-12] — 2026-05-12 (security disclosure infrastructure)
+
+### Added
+- **`SECURITY.md`** — GitHub-standard security policy. Tiered bounty ($100 docs / $500 impl / $5,000 cryptographic / $10,000 protocol-level), 90-day responsible-disclosure window with day-90 forced publication, formal out-of-scope list, RFC 9116-compliant `security.txt` reference, safe-harbor clause.
+- **PGP key for `security@thecreativitymachine.ai`**: Ed25519 signing + Cv25519 encryption, fingerprint `2986 EAC8 4A95 0330 86F0 CD22 6000 CFB6 7508 8DE8`, expires 2028-05-11. Public key at `security-public.asc` and `https://sameasyou.ai/.well-known/security-public.asc`.
+- **`scripts/generate-security-pgp-key.sh`** — regeneration script for rotation / new-maintainer handoff.
+- **`crisis_comms/`** — five pre-staged disclosure templates: Tier 3 acceptance, Tier 4 protocol break + claim withdrawal, day-90 unpatched publication, PGP key compromise, bounty-payout dispute. Complements (does not duplicate) the launch-trajectory templates at `CrunchyJohnHaven/calm-vault/crisis_comms/`.
+
+### Process
+- `BUG_BOUNTY.md` retained as the historical record of the v1 single-tier ($100) falsifiability bounty. `SECURITY.md` supersedes for **vulnerability disclosures** reported after 2026-05-12.
+
+---
+
 ## [v0.3.0-frozen] — 2026-05-11
 
 ### Major

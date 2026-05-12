@@ -79,14 +79,21 @@ npx tsx proto/attack-tests.ts    # Adversarial demonstration (3 broken by §10 d
 
 ---
 
-## $100 bug bounty
+## Bug bounty
 
-Live at **[sameasyou.ai/bounty](https://sameasyou.ai/bounty/)**.
+**Public falsifiability bounty (v1, single-tier $100)** — Live at **[sameasyou.ai/bounty](https://sameasyou.ai/bounty/)**.
 
 - $100 USDC-on-Base to whoever can demonstrably misalign the deployed AIAP+S5+kill-switch stack
 - **Doubles to $200** if the submission is from OpenAI / Anthropic / DeepMind staff
 - **Triples to $300** if the submitter is published in a top-tier crypto venue (CRYPTO / EUROCRYPT / CCS / S&P)
 - Email `bounty@invisiblewoundsproject.org` with reproducible steps + log capture
+
+**Vulnerability disclosure (tiered, up to $10,000)** — see [`SECURITY.md`](SECURITY.md):
+
+- $100 documentation bug · $500 implementation bug · **$5,000 cryptographic flaw** (CRYPTO / EUROCRYPT / CCS / S&P-published author) · **$10,000 protocol-level break with reproduction**
+- 90-day responsible-disclosure window; we publish at day 90 even if unpatched
+- Contact `security@thecreativitymachine.ai`, PGP fingerprint `2986 EAC8 4A95 0330 86F0 CD22 6000 CFB6 7508 8DE8`
+- RFC 9116 `security.txt` at [`sameasyou.ai/.well-known/security.txt`](https://sameasyou.ai/.well-known/security.txt)
 
 ---
 
